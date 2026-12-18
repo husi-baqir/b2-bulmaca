@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İngilizce B2 Bulmaca</title>
+<meta name="claude:search" content="İngilizce öğrenenler için 120 bulmacalık bir kelime bulmacası uygulaması. Her bulmacada Türkçe ipuçları verilir, oyuncu B2 seviyesindeki İngilizce karşılığını kutulara yazar. Mor-beyaz bulmaca kitabı görünümünde; ilerleme kaydedilir, zorlanılan kelimeler Anki kartı olarak kopyalanabilir. Çengel bulmaca, crossword, kelime oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140b22);--ink:light-dark(#1d1030,#f2ecfb);--soft:light-dark(#6b5d80,#b7a8cc);--pu:light-dark(#4b1f7a,#2a1247);--pu2:light-dark(#efe6fa,#24163a);--ac:#ffcf33;--line:light-dark(#1d1030,#8c79a8);--cell:light-dark(#fff,#1c1230);--bad:#e0344b;--ok:light-dark(#1f7a4b,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--cell);color:var(--ink);padding:0 16px;font-weight:500}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pu);color:#fff;padding:22px 0 20px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+header h1 span{background:var(--ac);color:#1d1030;padding:0 10px;border-radius:8px;margin-left:8px}
+header p{margin:6px 0 0;color:#e6dcf5}
+.prog{min-width:220px;flex:0 1 320px}
+.prog b{font-size:28px}
+.bar{height:12px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac);width:0}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>İngilizce Bulmaca<span>B2</span></h1>
+      <p>120 bulmaca · Türkçe ipucu, İngilizce cevap · en çok kullanılan kelimeler</p>
+    </div>
+    <div class="prog"><b id="doneN">0</b> / 120 bulmaca tamamlandı<div class="bar"><i id="doneBar"></i></div></div>
+  </div>
+</header>
+
+<style>
+#home{padding:28px 0 40px}
+#home h2{font-size:24px;margin-bottom:6px}
+#home .sub{color:var(--soft);margin:0 0 18px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+#tiles a{display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:20px;background:var(--cell);position:relative}
+#tiles a.st{background:var(--pu2);border-color:var(--pu)}
+#tiles a.dn{background:var(--pu);color:#fff;border-color:var(--pu)}
+#tiles a.dn::after{content:"✓";position:absolute;top:2px;right:6px;font-size:13px;color:var(--ac)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--soft);font-size:14px;margin-top:14px}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);vertical-align:-2px;margin-right:6px}
+.legend .l2::before{background:var(--pu2);border-color:var(--pu)}.legend .l3::before{background:var(--pu);border-color:var(--pu)}
+</style>
+<main id="home" class="wrap">
+  <h2>Bir bulmaca seç</h2>
+  <p class="sub">Kutulara İngilizce kelimeyi yaz. Kaldığın yer bu tarayıcıda saklanır.</p>
+  <div id="tiles"></div>
+  <div class="legend"><span>Yeni</span><span class="l2">Başlandı</span><span class="l3">Tamamlandı</span></div>
+</main>
+
+<style>
+#play{padding:18px 0 40px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h2{font-size:28px}
+.top .nav{display:flex;gap:8px}
+.board{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr)}}
+#clueBar{position:sticky;top:0;z-index:3;background:var(--pu);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;min-height:48px;font-weight:500}
+#clueBar small{color:var(--ac);font-weight:700;margin-right:6px}
+#gridBox{container-type:inline-size}
+#grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:100%;user-select:none}
+#grid div{aspect-ratio:1;position:relative}
+#grid .c{background:var(--cell);outline:2px solid var(--line);outline-offset:-1px}
+#grid .c.w{background:var(--pu2)}
+#grid .c.a{background:var(--ac)}
+#grid .c.a input{color:#1d1030}
+#grid .c.x input{color:var(--bad)}
+#grid .c.r input{color:var(--pu)}
+:root[data-theme=dark] #grid .c.r input{color:#c9a8ff}
+#grid input{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;text-align:center;font:700 calc(100cqw / var(--n) * .55)/1 Rubik,sans-serif;color:var(--ink);text-transform:uppercase;caret-color:transparent;padding:0;padding-top:6%;outline:none}
+#grid span{position:absolute;top:1px;left:3px;font-size:max(9px,calc(100cqw / var(--n) * .24));line-height:1;color:var(--soft);pointer-events:none;z-index:1}
+#grid .c.a span{color:#1d1030}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tools .main{background:var(--pu);color:#fff;border-color:var(--pu)}
+#msg{margin-top:12px;font-weight:500;min-height:24px}
+#win{background:var(--ac);color:#1d1030;border-radius:12px;padding:16px;margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#win b{font-size:22px}
+#win button{border-color:#1d1030;background:#fff;color:#1d1030}
+.clues{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:520px){.clues{grid-template-columns:minmax(0,1fr)}}
+.clues h3{font-size:18px;padding-bottom:6px;border-bottom:3px solid var(--pu);margin-bottom:6px}
+:root[data-theme=dark] .clues h3{border-color:#8a5cd0}
+.clues ol{list-style:none;margin:0;padding:0}
+.clues li{padding:7px 8px;border-radius:8px;cursor:pointer;display:flex;gap:8px}
+.clues li b{min-width:22px;color:var(--soft)}
+.clues li em{font-style:normal;color:var(--soft);font-size:13px;margin-left:auto;white-space:nowrap}
+.clues li.on{background:var(--ac);color:#1d1030}.clues li.on b,.clues li.on em{color:#1d1030}
+.clues li.ok{color:var(--soft);text-decoration:line-through}
+</style>
+<main id="play" class="wrap" hidden>
+  <div class="top">
+    <button id="back">← Tüm bulmacalar</button>
+    <h2 id="title">Bulmaca 1</h2>
+    <div class="nav"><button id="prev" aria-label="Önceki bulmaca">‹ Önceki</button><button id="next" aria-label="Sonraki bulmaca">Sonraki ›</button></div>
+  </div>
+  <div class="board">
+    <div>
+      <div id="clueBar"></div>
+      <div id="gridBox"><div id="grid"></div></div>
+      <div class="tools">
+        <button class="main" id="check">Kontrol et</button>
+        <button id="revL">Harf aç</button>
+        <button id="revW">Kelimeyi aç</button>
+        <button id="clear">Temizle</button>
+      </div>
+      <div id="msg" aria-live="polite"></div>
+      <div id="win" hidden><b>Tebrikler, bulmaca bitti!</b><button id="winNext">Sonraki bulmaca ›</button></div>
+    </div>
+    <div class="clues">
+      <div><h3>Soldan sağa →</h3><ol id="cA"></ol></div>
+      <div><h3>Yukarıdan aşağı ↓</h3><ol id="cD"></ol></div>
+    </div>
+  </div>
+</main>
+
+<style>
+#words{background:var(--pu2);padding:32px 0 44px;border-top:4px solid var(--pu)}
+#words h2{font-size:26px}
+#words p{color:var(--soft);max-width:70ch}
+#hardList{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#hardList span{background:var(--cell);border:2px solid var(--line);border-radius:8px;padding:4px 10px;font-size:15px}
+#hardList span b{margin-right:6px}
+#anki{width:100%;min-height:120px;font:15px/1.5 ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--cell);color:var(--ink)}
+.wrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+<section id="words">
+  <div class="wrap">
+    <h2>Zorlandığım kelimeler</h2>
+    <p>Açtığın ya da yanlış yazdığın kelimeler buraya eklenir. Listeyi kopyalayıp Anki'de <i>Dosya → İçe aktar</i> ile kart olarak ekleyebilirsin (her satır: İngilizce, sekme, Türkçe).</p>
+    <div id="hardList"></div>
+    <textarea id="anki" readonly aria-label="Anki için kelime listesi"></textarea>
+    <div class="wrow"><button id="copy">Listeyi kopyala</button><button id="hardClear">Listeyi sıfırla</button></div>
+  </div>
+</section>
+
+<script id="core">
+const WORDS=`ability=yetenek
+abroad=yurt dışında
+absence=yokluk, devamsızlık
+absorb=emmek, soğurmak
+accept=kabul etmek
+access=erişim
+accident=kaza
+account=hesap
+accurate=doğru, kesin
+achieve=başarmak
+acquire=edinmek
+adapt=uyum sağlamak
+admire=hayran olmak
+admit=itiraf etmek
+adult=yetişkin
+advance=ilerlemek
+advantage=avantaj
+advice=tavsiye
+afford=parası yetmek
+agency=ajans
+agree=aynı fikirde olmak
+aim=amaç, hedef
+alive=canlı, hayatta
+allow=izin vermek
+amazing=harika, şaşırtıcı
+ambition=hırs, büyük istek
+amount=miktar
+ancient=antik, çok eski
+anger=öfke
+announce=duyurmak
+annual=yıllık
+anxious=endişeli
+apparent=belli, açık
+appear=görünmek, ortaya çıkmak
+apply=başvurmak
+approach=yaklaşım
+approve=onaylamak
+argue=tartışmak
+arrange=düzenlemek
+article=makale
+artist=sanatçı
+asleep=uykuda
+assess=değerlendirmek
+assist=yardım etmek
+assume=varsaymak
+attach=iliştirmek, eklemek
+attempt=girişim, deneme
+attend=katılmak
+attitude=tutum
+attract=çekmek, cezbetmek
+audience=seyirci
+author=yazar
+available=mevcut, müsait
+average=ortalama
+avoid=kaçınmak
+award=ödül
+aware=farkında
+balance=denge
+ban=yasak
+bargain=kelepir, pazarlık
+barrier=engel, bariyer
+basic=temel
+battery=pil
+bean=fasulye
+behave=davranmak
+belief=inanç
+belong=ait olmak
+bend=bükmek
+benefit=fayda
+beyond=ötesinde
+bill=fatura
+blame=suçlamak
+blank=boş
+border=sınır
+bored=sıkılmış
+borrow=ödünç almak
+bother=rahatsız etmek
+bottle=şişe
+branch=dal, şube
+brave=cesur
+breath=nefes
+breed=cins; yetiştirmek
+brief=kısa
+brilliant=parlak, harika
+budget=bütçe
+burden=yük
+cabbage=lahana
+calm=sakin
+campaign=kampanya
+candle=mum
+capable=yetenekli, muktedir
+capital=başkent, sermaye
+career=kariyer
+careful=dikkatli
+cash=nakit
+castle=kale, şato
+cause=neden
+cave=mağara
+ceiling=tavan
+celebrate=kutlamak
+century=yüzyıl
+certain=emin, kesin
+challenge=meydan okuma, zorluk
+champion=şampiyon
+channel=kanal
+chapter=bölüm (kitap)
+charge=ücret; şarj etmek
+charity=hayır kurumu
+cheap=ucuz
+cheat=hile yapmak
+chef=aşçıbaşı
+chemical=kimyasal
+chest=göğüs; sandık
+choice=seçim, tercih
+citizen=vatandaş
+claim=iddia etmek
+classic=klasik
+clever=zeki
+client=müşteri
+climate=iklim
+coast=sahil
+collapse=çökmek
+colleague=iş arkadaşı
+column=sütun
+comfort=konfor, rahatlık
+command=emir, komut
+comment=yorum
+common=yaygın, ortak
+compare=karşılaştırmak
+compete=yarışmak
+complain=şikâyet etmek
+complex=karmaşık
+concern=endişe
+conclude=sonuca varmak
+confirm=doğrulamak
+conflict=çatışma
+confuse=kafasını karıştırmak
+connect=bağlamak
+consider=göz önüne almak
+constant=sürekli, sabit
+contain=içermek
+contest=yarışma
+context=bağlam
+contract=sözleşme
+convince=ikna etmek
+cope=başa çıkmak
+copper=bakır
+cotton=pamuk
+cough=öksürük
+council=konsey, meclis
+courage=cesaret
+crash=çarpışmak
+create=yaratmak, oluşturmak
+creature=yaratık
+crew=mürettebat, ekip
+crop=ekin, mahsul
+crowd=kalabalık
+crucial=çok önemli
+cure=çare, tedavi
+curious=meraklı
+currency=para birimi
+custom=gelenek, âdet
+damage=hasar
+debate=tartışma, münazara
+decade=on yıl
+decrease=azalmak
+defeat=yenilgi
+defend=savunmak
+degree=derece; diploma
+delay=gecikme
+delight=sevinç, zevk
+deliver=teslim etmek
+demand=talep
+deny=inkâr etmek
+depend=bağlı olmak
+deposit=depozito
+depth=derinlik
+deserve=hak etmek
+desire=arzu
+despite=-e rağmen
+destroy=yok etmek
+detail=ayrıntı
+detect=tespit etmek
+device=cihaz
+diet=beslenme, diyet
+dig=kazmak
+direct=doğrudan
+display=sergilemek
+distance=mesafe
+divide=bölmek
+document=belge
+domestic=yerli; evcil
+donate=bağışlamak
+doubt=şüphe
+drought=kuraklık
+dust=toz
+duty=görev
+eager=istekli, hevesli
+earn=kazanmak (para)
+economy=ekonomi
+edge=kenar
+educate=eğitmek
+effect=etki
+effort=çaba
+elderly=yaşlı
+element=öğe, element
+emerge=ortaya çıkmak
+emotion=duygu
+employ=işe almak
+enable=olanak sağlamak
+encourage=cesaretlendirmek
+enemy=düşman
+energy=enerji
+engage=meşgul etmek
+enormous=devasa, kocaman
+ensure=garanti etmek
+entire=tüm, bütün
+equal=eşit
+error=hata
+escape=kaçmak
+essay=kompozisyon, deneme
+estimate=tahmin etmek
+event=olay, etkinlik
+evidence=kanıt
+exact=tam, kesin
+examine=incelemek
+exchange=değiş tokuş
+excuse=bahane
+exist=var olmak
+expand=genişlemek
+expect=beklemek
+expense=masraf
+expert=uzman
+explore=keşfetmek
+export=ihracat
+extend=uzatmak
+extreme=aşırı
+factor=etken
+failure=başarısızlık
+fair=adil
+familiar=tanıdık
+famous=ünlü
+fashion=moda
+fault=kusur, hata
+favour=iyilik
+feature=özellik
+fee=ücret
+fence=çit
+festival=festival
+fiction=kurgu
+field=tarla, alan
+figure=rakam; şekil
+finance=finans
+flavour=tat, aroma
+flexible=esnek
+flood=sel
+flour=un
+focus=odaklanmak
+fold=katlamak
+forecast=hava tahmini
+foreign=yabancı
+forest=orman
+forgive=affetmek
+former=önceki, eski
+fortune=servet; şans
+frame=çerçeve
+freeze=donmak
+frequent=sık
+fresh=taze
+frighten=korkutmak
+fuel=yakıt
+function=işlev
+fund=fon
+furniture=mobilya
+gain=kazanmak, elde etmek
+garage=garaj
+gather=toplamak
+generous=cömert
+gentle=nazik, yumuşak
+genuine=gerçek, hakiki
+global=küresel
+goal=hedef; gol
+grab=kapmak
+grade=not; sınıf
+grain=tahıl
+grant=burs, hibe
+grateful=minnettar
+greet=selamlamak
+guarantee=garanti
+guard=bekçi, muhafız
+guest=misafir
+habit=alışkanlık
+handle=sap; başa çıkmak
+harbour=liman
+hardly=neredeyse hiç
+harm=zarar
+harvest=hasat
+heal=iyileşmek
+height=yükseklik, boy
+hero=kahraman
+hesitate=tereddüt etmek
+hire=kiralamak, işe almak
+honest=dürüst
+honour=onur
+host=ev sahibi
+huge=kocaman
+humble=alçakgönüllü
+humour=mizah
+hunger=açlık
+identify=tanımlamak
+ignore=görmezden gelmek
+illegal=yasa dışı
+image=görüntü
+imagine=hayal etmek
+immediate=anında, acil
+impact=etki
+import=ithalat
+impress=etkilemek
+improve=geliştirmek
+include=içermek, kapsamak
+income=gelir
+increase=artmak
+indeed=gerçekten
+industry=sanayi
+infant=bebek
+inform=bilgilendirmek
+injury=yaralanma
+innocent=masum
+insect=böcek
+insist=ısrar etmek
+inspire=ilham vermek
+install=kurmak, yüklemek
+instance=örnek
+instead=onun yerine
+intend=niyet etmek
+interior=iç kısım
+invent=icat etmek
+invest=yatırım yapmak
+invite=davet etmek
+involve=dahil etmek
+iron=demir; ütü
+island=ada
+issue=sorun, mesele
+item=madde, öğe
+jealous=kıskanç
+jewel=mücevher
+journal=dergi; günlük
+journey=yolculuk
+judge=yargıç
+justice=adalet
+keen=hevesli
+knee=diz
+knowledge=bilgi
+label=etiket
+labour=emek
+ladder=merdiven (seyyar)
+landscape=manzara
+launch=başlatmak
+lawyer=avukat
+layer=katman
+leader=lider
+league=lig
+leather=deri
+lecture=ders, konferans
+legal=yasal
+leisure=boş zaman
+length=uzunluk
+liquid=sıvı
+literature=edebiyat
+load=yük
+loan=kredi, borç
+local=yerel
+locate=yerini bulmak
+logic=mantık
+loyal=sadık
+luxury=lüks
+machine=makine
+major=büyük, ana
+manage=yönetmek
+manner=tavır, tarz
+margin=kenar boşluğu
+market=pazar
+massive=devasa
+master=usta
+match=maç; eşleşmek
+material=malzeme
+measure=ölçmek
+memory=hafıza, anı
+mental=zihinsel
+mention=bahsetmek
+merchant=tüccar
+mercy=merhamet
+method=yöntem
+mild=ılıman, hafif
+mine=maden
+minor=küçük, önemsiz
+mirror=ayna
+mission=görev
+mixture=karışım
+moderate=orta, ılımlı
+modest=alçakgönüllü, mütevazı
+moment=an
+motion=hareket
+muscle=kas
+mystery=gizem
+narrow=dar
+nation=ulus
+native=yerli, ana (dil)
+nature=doğa
+negative=olumsuz
+neighbour=komşu
+nervous=gergin
+network=ağ
+neutral=tarafsız
+noble=asil
+noise=gürültü
+notice=fark etmek
+novel=roman
+obey=itaat etmek
+object=nesne
+observe=gözlemlemek
+obtain=elde etmek
+obvious=bariz, apaçık
+occasion=durum, özel gün
+occur=meydana gelmek
+ocean=okyanus
+offer=teklif
+official=resmi
+opinion=fikir, görüş
+oppose=karşı çıkmak
+option=seçenek
+orange=portakal
+organic=organik
+origin=köken
+outcome=sonuç
+overall=genel olarak
+owner=sahip
+oxygen=oksijen
+pace=hız, tempo
+package=paket
+panic=panik
+parcel=koli
+partner=ortak
+passion=tutku
+patient=sabırlı; hasta
+pattern=desen, örüntü
+pause=duraklamak
+peace=barış
+penalty=ceza; penaltı
+pension=emekli maaşı
+perform=gerçekleştirmek
+permit=izin belgesi
+persuade=ikna etmek
+phrase=ifade, deyim
+physical=fiziksel
+pile=yığın
+pilot=pilot
+pity=acıma
+planet=gezegen
+pleasant=hoş
+plenty=bol
+poet=şair
+poison=zehir
+polite=kibar
+pollution=kirlilik
+popular=popüler
+portion=porsiyon
+positive=olumlu
+possess=sahip olmak
+potato=patates
+pottery=çömlekçilik
+poverty=yoksulluk
+powder=toz, pudra
+praise=övgü
+predict=tahmin etmek
+prefer=tercih etmek
+prepare=hazırlamak
+present=hediye; şimdiki
+preserve=korumak
+pretend=-mış gibi yapmak
+prevent=önlemek
+previous=önceki
+pride=gurur
+primary=birincil
+prince=prens
+principle=ilke
+priority=öncelik
+private=özel
+prize=ödül
+process=süreç
+produce=üretmek
+profit=kâr
+progress=ilerleme
+promise=söz vermek
+promote=terfi ettirmek
+proof=kanıt
+proper=uygun
+property=mülk
+propose=önermek
+protect=korumak
+proud=gururlu
+provide=sağlamak
+public=halk, kamu
+publish=yayımlamak
+pump=pompa
+punish=cezalandırmak
+pure=saf
+purpose=amaç
+pursue=peşinden gitmek
+puzzle=bulmaca
+quality=kalite
+quantity=miktar, nicelik
+quarter=çeyrek
+quote=alıntı
+race=yarış
+rare=nadir
+rate=oran
+raw=çiğ
+reach=ulaşmak
+react=tepki vermek
+reality=gerçeklik
+reason=sebep
+recall=hatırlamak
+receipt=fiş, makbuz
+recent=son zamanlardaki
+recipe=yemek tarifi
+record=kayıt
+recover=iyileşmek
+reduce=azaltmak
+refer=atıfta bulunmak
+reflect=yansıtmak
+refuse=reddetmek
+region=bölge
+regret=pişmanlık
+regular=düzenli
+reject=geri çevirmek
+relax=rahatlamak
+release=serbest bırakmak
+relief=rahatlama
+rely=güvenmek
+remain=kalmak
+remark=söz, yorum
+remote=uzak
+remove=kaldırmak
+rent=kira
+repair=tamir etmek
+replace=yerine koymak
+reply=yanıt
+request=istek, rica
+require=gerektirmek
+rescue=kurtarmak
+research=araştırma
+reserve=ayırtmak
+resist=direnmek
+resource=kaynak
+respect=saygı
+respond=yanıt vermek
+result=sonuç
+retire=emekli olmak
+reveal=açığa çıkarmak
+revenue=gelir (şirket)
+review=inceleme
+reward=ödül
+rhythm=ritim
+rival=rakip
+roast=fırında kızartmak
+role=rol
+rough=pürüzlü, kaba
+routine=rutin
+royal=kraliyet
+rubbish=çöp
+rumour=söylenti
+rural=kırsal
+safety=güvenlik
+sailor=denizci
+salary=maaş
+sample=numune, örnek
+satisfy=tatmin etmek
+scale=ölçek
+scarce=kıt
+scene=sahne
+schedule=program, takvim
+science=bilim
+scream=çığlık atmak
+search=aramak
+season=mevsim
+secret=sır
+section=bölüm, kısım
+secure=güvenli
+seed=tohum
+seek=aramak, peşinde olmak
+select=seçmek
+senior=kıdemli
+sense=duyu, his
+series=dizi
+serious=ciddi
+session=oturum
+settle=yerleşmek
+severe=şiddetli
+shadow=gölge
+shallow=sığ
+shame=utanç
+shape=şekil
+share=paylaşmak
+shelf=raf
+shelter=barınak
+shift=vardiya
+shine=parlamak
+signal=sinyal
+silence=sessizlik
+silly=aptalca
+silver=gümüş
+similar=benzer
+simple=basit
+sincere=içten
+skill=beceri
+slight=hafif, ufak
+slope=yokuş, eğim
+smooth=pürüzsüz
+soil=toprak
+solid=katı
+solution=çözüm
+source=kaynak
+spare=yedek
+species=tür
+speech=konuşma
+spirit=ruh
+splendid=muhteşem
+spread=yaymak
+square=kare; meydan
+stable=istikrarlı
+staff=personel
+stage=sahne; aşama
+standard=standart
+statue=heykel
+steady=sabit, düzenli
+steal=çalmak
+steel=çelik
+steep=dik
+stock=stok
+stomach=mide
+storage=depolama
+strategy=strateji
+stream=dere
+strength=güç
+stress=stres
+strict=katı, sıkı
+structure=yapı
+struggle=mücadele
+studio=stüdyo
+stuff=şey, eşya
+subject=konu; ders
+succeed=başarılı olmak
+sudden=ani
+suffer=acı çekmek
+suggest=önermek
+suitable=uygun
+summit=zirve
+supply=tedarik
+support=destek
+surface=yüzey
+surround=çevrelemek
+survey=anket
+survive=hayatta kalmak
+suspect=şüphelenmek
+swallow=yutmak
+symbol=sembol
+sympathy=anlayış, sempati
+talent=yetenek
+target=hedef
+task=görev, iş
+tax=vergi
+technique=teknik
+temple=tapınak
+tend=eğiliminde olmak
+tension=gerginlik
+terrible=korkunç
+territory=bölge, toprak
+theme=tema
+theory=teori
+thick=kalın
+thief=hırsız
+thin=ince
+threat=tehdit
+thrill=heyecan
+throat=boğaz
+thumb=başparmak
+tide=gelgit
+tidy=derli toplu
+tight=sıkı, dar
+timber=kereste
+tiny=minicik
+tissue=kâğıt mendil; doku
+title=başlık
+tool=alet
+topic=konu
+total=toplam
+tough=zor, sert
+tourism=turizm
+trace=iz
+track=parkur, iz
+trade=ticaret
+tradition=gelenek
+traffic=trafik
+transfer=aktarmak
+transport=ulaşım
+treasure=hazine
+treat=davranmak; ikram
+trend=eğilim, trend
+trial=deneme
+tribe=kabile
+trick=hile, numara
+trust=güven
+tunnel=tünel
+typical=tipik
+unique=eşsiz
+unite=birleşmek
+universe=evren
+urban=kentsel
+urgent=acil
+usual=her zamanki
+vacant=boş (yer)
+valid=geçerli
+valley=vadi
+value=değer
+variety=çeşitlilik
+vast=engin, geniş
+vehicle=araç, taşıt
+venture=girişim
+version=sürüm
+victory=zafer
+village=köy
+visible=görünür
+vision=görüş, vizyon
+visual=görsel
+vital=hayati
+volume=hacim; ses düzeyi
+volunteer=gönüllü
+vote=oy
+wage=ücret, yevmiye
+warn=uyarmak
+waste=israf
+wealth=zenginlik
+weather=hava durumu
+weigh=tartmak
+welfare=refah
+wheat=buğday
+wheel=tekerlek
+whisper=fısıldamak
+whole=bütün
+wide=geniş
+wild=vahşi
+willing=istekli
+wisdom=bilgelik
+witness=tanık
+wonder=merak etmek
+wooden=ahşap
+worth=değerinde
+wrap=sarmak
+yield=verim
+youth=gençlik
+zone=bölge, alan`.split('\n').map(l=>{const i=l.indexOf('=');return{w:l.slice(0,i).toUpperCase(),t:l.slice(i+1)}}).filter((x,i,a)=>/^[A-Z]{3,10}$/.test(x.w)&&a.findIndex(y=>y.w===x.w)===i);
+
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ORDER=shuffle(WORDS,rng(20261218));
+const SIZE=13,TARGET=12;
+
+function tryBuild(cands,R){
+  const g=new Map(),K=(r,c)=>r*100+c,placed=[];
+  const get=(r,c)=>(r<0||c<0||r>=SIZE||c>=SIZE)?null:g.get(K(r,c));
+  function fit(w,r,c,d){
+    const dr=d?1:0,dc=d?0:1,L=w.length;
+    if(r<0||c<0||r+dr*(L-1)>=SIZE||c+dc*(L-1)>=SIZE)return -1;
+    if(get(r-dr,c-dc)||get(r+dr*L,c+dc*L))return -1;
+    let x=0;
+    for(let k=0;k<L;k++){const rr=r+dr*k,cc=c+dc*k,cell=get(rr,cc);
+      if(cell){if(cell.ch!==w[k]||(d?cell.v:cell.h))return -1;x++}
+      else if(get(rr+dc,cc+dr)||get(rr-dc,cc-dr))return -1}
+    return x}
+  function put(o,r,c,d){const dr=d?1:0,dc=d?0:1;
+    for(let k=0;k<o.w.length;k++){const key=K(r+dr*k,c+dc*k);const cell=g.get(key)||{ch:o.w[k],h:0,v:0};d?cell.v=1:cell.h=1;g.set(key,cell)}
+    placed.push({...o,r,c,d})}
+  const first=cands[0];
+  put(first,Math.floor(SIZE/2),Math.floor((SIZE-first.w.length)/2),0);
+  for(const o of cands.slice(1)){
+    if(placed.length>=TARGET)break;
+    let best=null;
+    for(const [key,cell] of g){const r=Math.floor(key/100),c=key%100;
+      for(let k=0;k<o.w.length;k++){if(o.w[k]!==cell.ch)continue;
+        for(const d of [0,1]){const sr=d?r-k:r,sc=d?c:c-k,x=fit(o.w,sr,sc,d);
+          if(x>0){const mid=Math.abs(sr-SIZE/2)+Math.abs(sc-SIZE/2);const s=x*10-mid*.4+R()*3;if(!best||s>best.s)best={s,sr,sc,d}}}}}
+    if(best)put(o,best.sr,best.sc,best.d)}
+  return placed}
+
+const cache={};
+function puzzle(n){
+  if(cache[n])return cache[n];
+  const N=ORDER.length;let placed=[];
+  for(let att=0;att<8&&placed.length<10;att++){
+    const R=rng(n*7919+att*104729+11);
+    const start=((n-1)*11+att*37)%N;
+    let pool=[];for(let i=0;i<46;i++)pool.push(ORDER[(start+i)%N]);
+    pool=shuffle(pool,R);
+    const li=pool.reduce((b,x,i)=>x.w.length>pool[b].w.length?i:b,0);
+    pool.unshift(pool.splice(li,1)[0]);
+    const p=tryBuild(pool,R);if(p.length>placed.length)placed=p}
+  let r0=99,c0=99,r1=0,c1=0;
+  for(const p of placed){const L=p.w.length-1;r0=Math.min(r0,p.r);c0=Math.min(c0,p.c);r1=Math.max(r1,p.r+(p.d?L:0));c1=Math.max(c1,p.c+(p.d?0:L))}
+  const rows=r1-r0+1,cols=c1-c0+1,n2=Math.max(rows,cols);
+  const offR=r0-Math.floor((n2-rows)/2),offC=c0-Math.floor((n2-cols)/2);
+  placed.forEach(p=>{p.r-=offR;p.c-=offC});
+  const sol={};
+  placed.forEach(p=>{for(let k=0;k<p.w.length;k++)sol[(p.r+(p.d?k:0))+','+(p.c+(p.d?0:k))]=p.w[k]});
+  const starts=[...new Set(placed.map(p=>p.r*100+p.c))].sort((a,b)=>a-b);
+  placed.forEach(p=>p.num=starts.indexOf(p.r*100+p.c)+1);
+  placed.sort((a,b)=>a.num-b.num);
+  const keys=Object.keys(sol).sort((a,b)=>{const[x,y]=a.split(',').map(Number),[u,v]=b.split(',').map(Number);return x-u||y-v});
+  return cache[n]={n,size:n2,words:placed,sol,keys}}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='b2bulmaca-v1';
+let S={prog:{},hard:{}};
+let P=null,cur=null,wasActive=false;
+const cells={};
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.prog)S=s}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function stats(){const d=Object.values(S.prog).filter(p=>p.done).length;$('doneN').textContent=d;$('doneBar').style.width=(d/120*100)+'%'}
+
+function renderHome(){
+  let h='';for(let i=1;i<=120;i++){const p=S.prog[i];const cl=p&&p.done?'dn':(p&&/[A-Z]/.test(p.g||'')?'st':'');h+=`<a href="#b${i}" class="${cl}" aria-label="Bulmaca ${i}">${i}</a>`}
+  $('tiles').innerHTML=h}
+
+function renderHard(){
+  const ws=Object.keys(S.hard).sort();
+  $('hardList').innerHTML=ws.length?ws.map(w=>`<span><b>${w.toLowerCase()}</b>${esc(S.hard[w])}</span>`).join(''):'<span>Henüz kelime yok.</span>';
+  $('anki').value=ws.map(w=>w.toLowerCase()+'\t'+S.hard[w]).join('\n')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addHard(p){S.hard[p.w]=p.t;save();renderHard()}
+
+function getState(){const st=S.prog[P.n]||(S.prog[P.n]={g:'-'.repeat(P.keys.length),done:false,rv:''});if(!st.rv)st.rv='';return st}
+
+function open(n){
+  P=puzzle(n);const st=getState();
+  $('title').textContent='Bulmaca '+n;
+  $('prev').disabled=n<=1;$('next').disabled=n>=120;
+  const g=$('grid');g.style.setProperty('--n',P.size);g.innerHTML='';
+  const nums={};P.words.forEach(w=>nums[w.r+','+w.c]=w.num);
+  for(const k in cells)delete cells[k];
+  for(let r=0;r<P.size;r++)for(let c=0;c<P.size;c++){
+    const k=r+','+c,d=document.createElement('div');
+    if(P.sol[k]){d.className='c';const i=P.keys.indexOf(k);
+      d.innerHTML=(nums[k]?`<span>${nums[k]}</span>`:'')+`<input maxlength="2" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Satır ${r+1} sütun ${c+1}">`;
+      const inp=d.querySelector('input');const ch=st.g[i];inp.value=ch==='-'?'':ch;
+      if(st.rv.includes(','+i+','))d.classList.add('r');
+      cells[k]={el:d,inp,r,c,i};bind(cells[k])}
+    g.appendChild(d)}
+  const li=w=>`<li data-n="${w.num}" data-d="${w.d}"><b>${w.num}</b><span>${esc(w.t)}</span><em>${w.w.length} harf</em></li>`;
+  $('cA').innerHTML=P.words.filter(w=>!w.d).map(li).join('');
+  $('cD').innerHTML=P.words.filter(w=>w.d).map(li).join('');
+  $('msg').textContent='';
+  const f=P.words[0];cur={r:f.r,c:f.c,d:f.d};
+  paint();markDone();winCheck(false);
+  window.scrollTo(0,0)}
+
+function wordAt(r,c,d){return P.words.find(w=>w.d===d&&(d?(w.c===c&&r>=w.r&&r<w.r+w.w.length):(w.r===r&&c>=w.c&&c<w.c+w.w.length)))}
+function curWord(){return wordAt(cur.r,cur.c,cur.d)||wordAt(cur.r,cur.c,1-cur.d)}
+function wcells(w){const a=[];for(let k=0;k<w.w.length;k++)a.push(cells[(w.r+(w.d?k:0))+','+(w.c+(w.d?0:k))]);return a}
+
+function paint(){
+  if(!wordAt(cur.r,cur.c,cur.d))cur.d=1-cur.d;
+  const w=curWord();
+  for(const k in cells)cells[k].el.classList.remove('w','a');
+  wcells(w).forEach(x=>x.el.classList.add('w'));
+  cells[cur.r+','+cur.c].el.classList.add('a');
+  $('clueBar').innerHTML=`<small>${w.num} ${w.d?'↓':'→'}</small>${esc(w.t)} <span style="opacity:.75">(${w.w.length} harf)</span>`;
+  document.querySelectorAll('.clues li').forEach(l=>l.classList.toggle('on',+l.dataset.n===w.num&&+l.dataset.d===w.d))}
+
+function focusCell(r,c){const x=cells[r+','+c];if(x){cur.r=r;cur.c=c;x.inp.focus({preventScroll:true});paint()}}
+
+function step(dir){const w=curWord(),L=w.w.length;let k=w.d?cur.r-w.r:cur.c-w.c;k+=dir;if(k<0||k>=L)return false;focusCell(w.r+(w.d?k:0),w.c+(w.d?0:k));return true}
+
+function norm(s){return s.replace(/[ıİi]/g,'I').replace(/[şŞ]/g,'S').replace(/[çÇ]/g,'C').replace(/[ğĞ]/g,'G').replace(/[üÜ]/g,'U').replace(/[öÖ]/g,'O').toUpperCase().replace(/[^A-Z]/g,'').slice(-1)}
+
+function setCh(x,ch){const st=getState();x.inp.value=ch;st.g=st.g.slice(0,x.i)+(ch||'-')+st.g.slice(x.i+1);x.el.classList.remove('x');save()}
+
+function bind(x){
+  x.inp.addEventListener('pointerdown',()=>{wasActive=cur&&cur.r===x.r&&cur.c===x.c});
+  x.inp.addEventListener('click',()=>{if(wasActive&&wordAt(x.r,x.c,1-cur.d)){cur.d=1-cur.d;paint()}wasActive=false});
+  x.inp.addEventListener('focus',()=>{cur.r=x.r;cur.c=x.c;paint()});
+  x.inp.addEventListener('input',()=>{const ch=norm(x.inp.value);setCh(x,ch);if(ch)step(1);markDone();winCheck(true)});
+  x.inp.addEventListener('keydown',e=>{
+    if(e.key==='Backspace'){e.preventDefault();if(x.inp.value)setCh(x,'');else if(step(-1)){setCh(cells[cur.r+','+cur.c],'')}markDone();return}
+    const mv={ArrowRight:[0,1,0],ArrowLeft:[0,-1,0],ArrowDown:[1,0,1],ArrowUp:[-1,0,1]}[e.key];
+    if(mv){e.preventDefault();if(cur.d!==mv[2]&&wordAt(x.r,x.c,mv[2])){cur.d=mv[2];paint();return}
+      let r=x.r+mv[0],c=x.c+mv[1];while(r>=0&&c>=0&&r<P.size&&c<P.size){if(cells[r+','+c]){focusCell(r,c);return}r+=mv[0];c+=mv[1]}}
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();if(wordAt(x.r,x.c,1-cur.d)){cur.d=1-cur.d;paint()}}
+    if(e.key==='Tab'){e.preventDefault();const i=P.words.indexOf(curWord()),w=P.words[(i+(e.shiftKey?P.words.length-1:1))%P.words.length];cur.d=w.d;focusCell(w.r,w.c)}
+  })}
+
+function markDone(){
+  P.words.forEach(w=>{const ok=wcells(w).every(x=>x.inp.value===P.sol[x.r+','+x.c]);
+    const l=document.querySelector(`.clues li[data-n="${w.num}"][data-d="${w.d}"]`);if(l)l.classList.toggle('ok',ok)})}
+
+function winCheck(fresh){
+  const all=P.keys.every(k=>cells[k].inp.value===P.sol[k]);const st=getState();
+  if(all&&!st.done){st.done=true;save();stats()}
+  $('win').hidden=!all;$('winNext').hidden=P.n>=120;
+  if(all&&fresh)$('msg').textContent=''}
+
+function reveal(list){const st=getState();list.forEach(x=>{setCh(x,P.sol[x.r+','+x.c]);x.el.classList.add('r');if(!st.rv.includes(','+x.i+','))st.rv+=','+x.i+','});save();markDone();winCheck(true)}
+
+$('check').onclick=()=>{let bad=0,empty=0;const badW=new Set();
+  P.keys.forEach(k=>{const x=cells[k];if(!x.inp.value){empty++;return}if(x.inp.value!==P.sol[k]){bad++;x.el.classList.add('x');P.words.forEach(w=>{if(wcells(w).includes(x))badW.add(w)})}});
+  badW.forEach(addHard);
+  $('msg').textContent=bad?`${bad} harf yanlış (kırmızı). ${empty?empty+' kutu boş.':''}`:(empty?`Şu ana kadar hepsi doğru, ${empty} kutu boş.`:'Hepsi doğru!');
+  $('msg').style.color=bad?'var(--bad)':'var(--ok)'};
+$('revL').onclick=()=>{const x=cells[cur.r+','+cur.c];reveal([x]);addHard(curWord());x.inp.focus({preventScroll:true})};
+$('revW').onclick=()=>{const w=curWord();reveal(wcells(w));addHard(w)};
+$('clear').onclick=()=>{const st=getState();st.g='-'.repeat(P.keys.length);st.done=false;st.rv='';save();stats();open(P.n)};
+$('back').onclick=()=>{location.hash=''};
+$('prev').onclick=()=>{location.hash='b'+(P.n-1)};
+$('next').onclick=$('winNext').onclick=()=>{location.hash='b'+(P.n+1)};
+document.querySelector('.clues').addEventListener('click',e=>{const l=e.target.closest('li');if(!l)return;const w=P.words.find(w=>w.num===+l.dataset.n&&w.d===+l.dataset.d);cur.d=w.d;const first=wcells(w).find(x=>!x.inp.value)||wcells(w)[0];focusCell(first.r,first.c);$('clueBar').scrollIntoView({block:'nearest'})});
+$('copy').onclick=async()=>{const t=$('anki');try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Kopyalandı ✓'}catch(e){t.select();$('copy').textContent='Seçildi, Ctrl+C ile kopyala'}setTimeout(()=>$('copy').textContent='Listeyi kopyala',2200)};
+$('hardClear').onclick=()=>{S.hard={};save();renderHard()};
+
+function route(){const m=location.hash.match(/^#b(\d+)$/);const n=m?+m[1]:0;
+  if(n>=1&&n<=120){$('home').hidden=true;$('play').hidden=false;open(n)}
+  else{$('play').hidden=true;$('home').hidden=false;P=null;renderHome()}}
+addEventListener('hashchange',route);
+
+function start(data){load();if(data&&data.prog&&!Object.keys(S.prog).length)S=data;stats();renderHard();route()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
