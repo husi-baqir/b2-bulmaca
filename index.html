@@ -245,17 +245,42 @@ body.kidm header,body.kidm #words{display:none}
 #kBub button{width:clamp(60px,17vw,76px);aspect-ratio:1;min-height:0;border-radius:50%;border:0;color:#fff;font:800 clamp(30px,8vw,38px)/1 Rubik,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.22);touch-action:manipulation;transition:transform .1s}
 #kBub button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
 #kBub button.gone{visibility:hidden}
+.ktabs{display:flex;gap:8px}
+.ktabs button{min-height:56px;width:64px;padding:0;font-size:30px;border-radius:18px;background:#fff;border:3px solid #1d1030}
+.ktabs button.on{background:#ffcf33;transform:scale(1.08)}
+.khelp{background:rgba(255,255,255,.75);border:2px solid #1d1030;color:#1d1030;border-radius:999px;font-size:16px;font-weight:500;min-height:44px;margin:12px auto 0;padding:0 16px;max-width:100%}
+#lDrop{width:clamp(150px,44vw,200px);aspect-ratio:1;margin:22px auto 8px;border-radius:50%;background:#fff;border:5px dashed #3584e4;display:grid;place-items:center;cursor:pointer;position:relative;transition:transform .15s,background .15s}
+#lDrop.hot{background:#fff6cc;transform:scale(1.06);border-color:#ffb000}
+#lDrop.ok{border-style:solid;border-color:#2ec27e;background:#e7f9ef}
+#lSpk{font-size:clamp(56px,16vw,76px);line-height:1;animation:bob 1.6s ease-in-out infinite;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+#lGot{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(70px,20vw,96px);font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+#lGot:empty{display:none}
+#lDrop.ok #lSpk{visibility:hidden}
+.larrow{font-size:30px;margin-bottom:10px;opacity:.7}
+#lCards{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;touch-action:none}
+#lCards button{width:clamp(92px,26vw,120px);aspect-ratio:1;min-height:0;border-radius:24px;border:4px solid #1d1030;background:#fff;font-size:clamp(54px,15vw,72px);line-height:1;padding:0;touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.18);font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;position:relative;z-index:2}
+#lCards button.drag{box-shadow:0 14px 24px rgba(0,0,0,.3);z-index:5;transition:none}
+#lCards button.back{transition:transform .25s}
+#lCards button.gone{visibility:hidden}
 #kWin{margin-top:22px}
 #kWin b{display:block;font-size:clamp(36px,10vw,52px);font-weight:800;color:#e0344b;margin-bottom:10px;animation:pop .5s}
 #kWin button{background:#2ec27e;color:#fff;border:0;border-radius:999px;font-size:22px;font-weight:700;min-height:58px;padding:0 30px;box-shadow:0 5px 0 #1d8a58}
 </style>
 <main id="kid" hidden>
-  <div class="ktop"><button id="kHome" aria-label="Home">← 🏠</button><span id="kStars">⭐ 0</span></div>
-  <div id="kPic" role="img"></div>
-  <div id="kTr"></div>
-  <button id="kSay">🔊 <span data-i="listen">Dinle</span></button>
-  <div id="kSlots"></div>
-  <div id="kBub"></div>
+  <div class="ktop"><button id="kHome" aria-label="Home">← 🏠</button><div class="ktabs"><button id="tabL" aria-label="ABC">🔤</button><button id="tabH" aria-label="Listen">👂</button></div><span id="kStars">⭐ 0</span></div>
+  <button id="kHelp" class="khelp">🔊 <span id="kHelpT"></span></button>
+  <div id="kL">
+    <div id="kPic" role="img"></div>
+    <div id="kTr"></div>
+    <button id="kSay">🔊 <span data-i="listen">Dinle</span></button>
+    <div id="kSlots"></div>
+    <div id="kBub"></div>
+  </div>
+  <div id="kH" hidden>
+    <div id="lDrop" role="button" aria-label="Listen"><span id="lSpk">🔊</span><span id="lGot"></span></div>
+    <div class="larrow">⬆️</div>
+    <div id="lCards"></div>
+  </div>
   <div id="kWin" hidden><b data-i="bravo">Aferin!</b><button id="kNext" data-i="kidNext">Sıradaki ›</button></div>
 </main>
 
@@ -606,9 +631,26 @@ $('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!
   if(k==='del')back();else if(k==='dir')flip();else if(k==='prev')jump(-1);else if(k==='next')jump(1);else typeCh(b.textContent)});
 
 const KIDW=WORDS.a1.filter(e=>e.w.length<=5&&e.p&&!/\d/.test(e.p));
+const KALL=WORDS.a1.filter(e=>e.p&&!/\d/.test(e.p)&&!['red','blue','green','yellow','orange','purple','black','white','brown'].includes(e.w.toLowerCase()));
 const KCOL=['#ff5a5f','#ffb000','#2ec27e','#3584e4','#ff6fb5','#8a5cd0','#00b3b3','#f66151'];
-let K=null,kTimer=null;
-function kidNew(){
+const KT={
+ tr:{hL:'Resme bak, harfleri sırayla bul!',hH:'Dinle ve doğru resmi hoparlöre kaydır!',again:'Tekrar dene!'},
+ az:{hL:'Şəklə bax, hərfləri sırayla tap!',hH:'Dinlə və düzgün şəkli dinamikə sürüşdür!',again:'Yenidən cəhd et!'},
+ ru:{hL:'Посмотри на картинку и найди буквы по порядку!',hH:'Послушай и перетащи нужную картинку к динамику!',again:'Попробуй ещё!'},
+ de:{hL:'Schau das Bild an und finde die Buchstaben der Reihe nach!',hH:'Hör zu und zieh das richtige Bild zum Lautsprecher!',again:'Versuch es noch mal!'}};
+const LOC={tr:'tr-TR',az:'az-AZ',ru:'ru-RU',de:'de-DE'};
+function voiceFor(lang){const vs=SPEECH?speechSynthesis.getVoices():[];const p=lang.slice(0,2);return vs.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(p))||(p==='az'?vs.find(v=>v.lang.toLowerCase().startsWith('tr')):null)}
+function sayIn(txt,lang,first){if(!SPEECH)return;try{if(first)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=voiceFor(lang);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=lang.startsWith('en')?.8:.95;speechSynthesis.speak(u)}catch(e){}}
+function sayNative(txt,first=true){sayIn(txt,LOC[S.lang]||'tr-TR',first)}
+function sayEn(txt,first=true){sayIn(txt,'en-US',first)}
+if(SPEECH)speechSynthesis.addEventListener?.('voiceschanged',()=>{});
+let K=null,kTimer=null,kMode='L',H=null;
+function kidHelp(speak){const tx=(KT[S.lang]||KT.tr)[kMode==='L'?'hL':'hH'];$('kHelpT').textContent=tx;if(speak)sayNative(tx)}
+function kidMode(m,speak=true){kMode=m;$('kL').hidden=m!=='L';$('kH').hidden=m!=='H';$('tabL').classList.toggle('on',m==='L');$('tabH').classList.toggle('on',m==='H');
+  clearTimeout(kTimer);$('kWin').hidden=true;kidHelp(false);
+  if(m==='L')kidNew(speak);else listenNew(speak)}
+function kidWin(word){S.kid++;save();$('kStars').textContent='⭐ '+S.kid;$('kWin').hidden=false;sayEn(word);sayNative(t('bravo'),false);confetti();kTimer=setTimeout(()=>kMode==='L'?kidNew():listenNew(),4500)}
+function kidNew(intro){
   clearTimeout(kTimer);let e;do{e=KIDW[Math.floor(Math.random()*KIDW.length)]}while(K&&e.w===K.e.w);
   const extra=[];const AZ='ABCDEFGHIJKLMNOPRSTUVWY';while(extra.length<2){const c=AZ[Math.floor(Math.random()*AZ.length)];if(!e.w.includes(c)&&!extra.includes(c))extra.push(c)}
   const letters=shuffle([...e.w,...extra],rng(Math.floor(Math.random()*1e9)));
@@ -617,24 +659,47 @@ function kidNew(){
   $('kSlots').innerHTML=[...e.w].map((c,i)=>`<span class="${i===0?'next':''}">${c}</span>`).join('');
   $('kBub').innerHTML=letters.map((c,i)=>`<button style="background:${KCOL[i%KCOL.length]}" data-c="${c}">${c}</button>`).join('');
   $('kWin').hidden=true;$('kStars').textContent='⭐ '+S.kid;
-  setTimeout(()=>say(e.w.toLowerCase()),350)}
+  setTimeout(()=>{if(intro)kidHelp(true);sayEn(e.w.toLowerCase(),!intro)},300)}
 function kidTap(b){
   if(!K||b.classList.contains('gone')||K.i>=K.e.w.length)return;
   const c=b.dataset.c;
-  if(c!==K.e.w[K.i]){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+  if(c!==K.e.w[K.i]){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sayNative((KT[S.lang]||KT.tr).again);return}
   const sl=$('kSlots').children[K.i];sl.classList.add('f');sl.classList.remove('next');sl.style.background=b.style.background;sl.style.borderColor=b.style.background;
   b.classList.add('gone');K.i++;
-  if(K.i<K.e.w.length){$('kSlots').children[K.i].classList.add('next');say(c.toLowerCase())}
-  else{S.kid++;save();$('kStars').textContent='⭐ '+S.kid;$('kWin').hidden=false;say(K.e.w.toLowerCase());confetti();kTimer=setTimeout(kidNew,4000)}}
+  if(K.i<K.e.w.length){$('kSlots').children[K.i].classList.add('next');sayEn(c.toLowerCase())}
+  else kidWin(K.e.w.toLowerCase())}
+function listenNew(intro){
+  clearTimeout(kTimer);let e;do{e=KALL[Math.floor(Math.random()*KALL.length)]}while(H&&e.w===H.e.w);
+  const opts=[e];while(opts.length<3){const o=KALL[Math.floor(Math.random()*KALL.length)];if(!opts.some(x=>x.w===o.w||x.p===o.p))opts.push(o)}
+  H={e,done:false};
+  $('lGot').textContent='';$('lDrop').classList.remove('ok','hot');
+  $('lCards').innerHTML=shuffle(opts,rng(Math.floor(Math.random()*1e9))).map(o=>`<button data-w="${o.w}" aria-label="${esc(o.t[S.lang])}">${o.p}</button>`).join('');
+  $('kWin').hidden=true;$('kStars').textContent='⭐ '+S.kid;
+  setTimeout(()=>{if(intro)kidHelp(true);sayEn(e.w.toLowerCase(),!intro)},300)}
+function listenPick(b){
+  if(!H||H.done)return;
+  if(b.dataset.w===H.e.w){H.done=true;b.classList.add('gone');$('lGot').textContent=H.e.p;$('lDrop').classList.add('ok');kidWin(H.e.w.toLowerCase())}
+  else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sayNative((KT[S.lang]||KT.tr).again);setTimeout(()=>sayEn(H.e.w.toLowerCase(),false),50)}}
+{ // drag & drop (also tap)
+  let d=null;
+  const over=(x,y)=>{const r=$('lDrop').getBoundingClientRect();return x>r.left-20&&x<r.right+20&&y>r.top-20&&y<r.bottom+20};
+  $('lCards').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!H||H.done)return;e.preventDefault();b.setPointerCapture(e.pointerId);d={b,x:e.clientX,y:e.clientY,moved:false};b.classList.remove('back');b.classList.add('drag')});
+  $('lCards').addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>8)d.moved=true;d.b.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`;$('lDrop').classList.toggle('hot',over(e.clientX,e.clientY))});
+  const end=e=>{if(!d)return;const b=d.b,hit=!d.moved||over(e.clientX,e.clientY);b.classList.remove('drag');b.classList.add('back');b.style.transform='';$('lDrop').classList.remove('hot');d=null;if(hit)listenPick(b)};
+  $('lCards').addEventListener('pointerup',end);$('lCards').addEventListener('pointercancel',e=>{if(d){d.b.classList.remove('drag');d.b.style.transform='';d=null;$('lDrop').classList.remove('hot')}});
+}
+$('lDrop').onclick=()=>{if(H&&!H.done)sayEn(H.e.w.toLowerCase())};
+$('kHelp').onclick=()=>kidHelp(true);
+$('tabL').onclick=()=>kidMode('L');$('tabH').onclick=()=>kidMode('H');
 $('kBub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)kidTap(b)});
-$('kSay').onclick=$('kPic').onclick=()=>{if(K)say(K.e.w.toLowerCase())};
-$('kNext').onclick=kidNew;
+$('kSay').onclick=$('kPic').onclick=()=>{if(K)sayEn(K.e.w.toLowerCase())};
+$('kNext').onclick=()=>kMode==='L'?kidNew():listenNew();
 $('kHome').onclick=()=>{location.hash=''};
 $('kidBtn').onclick=()=>{location.hash='cocuk'};
-addEventListener('keydown',e=>{if($('kid').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const c=norm(e.key);if(!c)return;const b=[...$('kBub').children].find(x=>x.dataset.c===c&&!x.classList.contains('gone'));if(b)kidTap(b)});
-$('kSay').hidden=!SPEECH;
-function showKid(){clearInterval(tick);P=null;$('home').hidden=true;$('play').hidden=true;$('kid').hidden=false;document.body.classList.remove('kb');document.body.classList.add('kidm');applyLang();kidNew();scrollTo(0,0)}
-function goHome(){clearInterval(tick);clearTimeout(kTimer);K=null;$('kid').hidden=true;document.body.classList.remove('kidm');if(P)save();$('play').hidden=true;$('home').hidden=false;P=null;document.body.classList.remove('kb');renderHome()}
+addEventListener('keydown',e=>{if($('kid').hidden||kMode!=='L'||e.ctrlKey||e.metaKey||e.altKey)return;const c=norm(e.key);if(!c)return;const b=[...$('kBub').children].find(x=>x.dataset.c===c&&!x.classList.contains('gone'));if(b)kidTap(b)});
+$('kSay').hidden=!SPEECH;$('kHelp').hidden=!SPEECH&&false;
+function showKid(){clearInterval(tick);P=null;$('home').hidden=true;$('play').hidden=true;$('kid').hidden=false;document.body.classList.remove('kb');document.body.classList.add('kidm');applyLang();kidMode(kMode,true);scrollTo(0,0)}
+function goHome(){clearInterval(tick);clearTimeout(kTimer);K=null;H=null;if(SPEECH)try{speechSynthesis.cancel()}catch(e){}$('kid').hidden=true;document.body.classList.remove('kidm');if(P)save();$('play').hidden=true;$('home').hidden=false;P=null;document.body.classList.remove('kb');renderHome()}
 function route(){
   const h=location.hash.slice(1),m=h.match(/^(a1|a2|b1|b2|c1)-(\d+)$/);
   if(m&&+m[2]>=1&&+m[2]<=COUNT){if(S.level!==m[1]){S.level=m[1];save()}stats();showPlay();open(puzzle(m[1],+m[2]));renderHard();return}
