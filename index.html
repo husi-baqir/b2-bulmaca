@@ -276,6 +276,7 @@ body.kidm header,body.kidm #words{display:none}
 #lCards button.back{transition:transform .25s}
 #lCards button.gone{visibility:hidden}
 #kWin{margin-top:22px}
+.kcred{position:absolute;bottom:6px;right:12px;margin:0;font-size:11px;opacity:.6;z-index:2}
 #kWin b{display:block;font-size:clamp(36px,10vw,52px);font-weight:800;color:#e0344b;margin-bottom:10px;animation:pop .5s}
 #kWin button{background:#2ec27e;color:#fff;border:0;border-radius:999px;font-size:22px;font-weight:700;min-height:58px;padding:0 30px;box-shadow:0 5px 0 #1d8a58}
 </style>
@@ -294,7 +295,8 @@ body.kidm header,body.kidm #words{display:none}
     <div class="larrow">⬆️</div>
     <div id="lCards"></div>
   </div>
-  <div id="kWin" hidden><b data-i="bravo">Aferin!</b><button id="kNext" data-i="kidNext">Sıradaki ›</button></div>
+  <div id="kWin" hidden><b>Aferin!</b><button id="kNext" data-i="kidNext">Sıradaki ›</button></div>
+  <p class="kcred">Voices: ElevenLabs</p>
 </main>
 
 <style>
@@ -654,16 +656,24 @@ const KT={
  de:{hL:'Schau das Bild an und finde die Buchstaben der Reihe nach!',hH:'Hör zu und zieh das richtige Bild zum Lautsprecher!',again:'Versuch es noch mal!'}};
 const LOC={tr:'tr-TR',az:'az-AZ',ru:'ru-RU',de:'de-DE'};
 function voiceFor(lang){const vs=SPEECH?speechSynthesis.getVoices():[];const p=lang.slice(0,2);return vs.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(p))||(p==='az'?vs.find(v=>v.lang.toLowerCase().startsWith('tr')):null)}
-function sayIn(txt,lang,first){if(!SPEECH)return;try{if(first)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=voiceFor(lang);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=lang.startsWith('en')?.8:.95;speechSynthesis.speak(u)}catch(e){}}
+function sayIn(txt,lang,first,cb){let done=false;const fin=()=>{if(!done){done=true;cb&&cb()}};if(!SPEECH){fin();return}try{if(first)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=voiceFor(lang);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=lang.startsWith('en')?.8:.95;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);if(cb)setTimeout(fin,500+txt.length*160)}catch(e){fin()}}
 function sayNative(txt,first=true){sayIn(txt,LOC[S.lang]||'tr-TR',first)}
-function sayEn(txt,first=true){sayIn(txt,'en-US',first)}
+function sayEn(txt,first=true,cb){sayIn(txt,'en-US',first,cb)}
+const PR={az:['Afərin!','Əla!','Çox gözəl!','Bravo!','Super!','Sən çox ağıllısan!'],tr:['Aferin!','Harika!','Çok güzel!','Bravo!','Süpersin!','Sen çok akıllısın!'],ru:['Молодец!','Отлично!','Очень хорошо!','Браво!','Супер!','Ты такой умница!'],de:['Super gemacht!','Toll!','Sehr gut!','Bravo!','Klasse!','Du bist so schlau!']};
+const AG={az:['Yenidən cəhd et!','Bir də bax!','Az qaldı!'],tr:['Tekrar dene!','Bir daha bak!','Az kaldı!'],ru:['Попробуй ещё раз!','Посмотри ещё раз!','Почти получилось!'],de:['Versuch es noch mal!','Schau noch einmal!','Fast geschafft!']};
+let clip=null;
+function playClip(name,fallback,cb){let done=false;const fin=()=>{if(!done){done=true;cb&&cb()}};
+  try{if(clip)clip.pause();if(SPEECH)speechSynthesis.cancel();clip=new Audio('snd-'+S.lang+'-'+name+'.mp3');clip.onended=fin;clip.onerror=()=>sayNative(fallback,true)||setTimeout(fin,1500);
+    clip.play().catch(()=>{sayNative(fallback);setTimeout(fin,1500)})}catch(e){sayNative(fallback);setTimeout(fin,1500)}}
+const rnd=n=>Math.floor(Math.random()*n);
 if(SPEECH)speechSynthesis.addEventListener?.('voiceschanged',()=>{});
 let K=null,kTimer=null,kMode='L',H=null;
-function kidHelp(speak){const tx=(KT[S.lang]||KT.tr)[kMode==='L'?'hL':'hH'];$('kHelpT').textContent=tx;if(speak)sayNative(tx)}
+function kidHelp(speak,cb){const k=kMode==='L'?'hL':'hH',tx=(KT[S.lang]||KT.tr)[k];$('kHelpT').textContent=tx;if(speak)playClip(k,tx,cb);else if(cb)cb()}
 function kidMode(m,speak=true){kMode=m;$('kL').hidden=m!=='L';$('kH').hidden=m!=='H';$('tabL').classList.toggle('on',m==='L');$('tabH').classList.toggle('on',m==='H');
   clearTimeout(kTimer);$('kWin').hidden=true;kidHelp(false);
   if(m==='L')kidNew(speak);else listenNew(speak)}
-function kidWin(word){S.kid++;save();$('kStars').textContent='⭐ '+S.kid;$('kWin').hidden=false;sayEn(word);sayNative(t('bravo'),false);confetti();kTimer=setTimeout(()=>kMode==='L'?kidNew():listenNew(),4500)}
+function kidWin(word){S.kid++;save();$('kStars').textContent='⭐ '+S.kid;const i=rnd(6),pr=(PR[S.lang]||PR.tr)[i];$('kWin').querySelector('b').textContent=pr;$('kWin').hidden=false;sayEn(word,true,()=>playClip('p'+(i+1),pr));confetti();kTimer=setTimeout(()=>kMode==='L'?kidNew():listenNew(),5000)}
+function kidAgain(cb){const j=rnd(3),tx=(AG[S.lang]||AG.tr)[j];playClip('a'+(j+1),tx,cb)}
 function kidNew(intro){
   clearTimeout(kTimer);let e;do{e=KIDW[Math.floor(Math.random()*KIDW.length)]}while(K&&e.w===K.e.w);
   const extra=[];const AZ='ABCDEFGHIJKLMNOPRSTUVWY';while(extra.length<2){const c=AZ[Math.floor(Math.random()*AZ.length)];if(!e.w.includes(c)&&!extra.includes(c))extra.push(c)}
@@ -673,11 +683,11 @@ function kidNew(intro){
   $('kSlots').innerHTML=[...e.w].map((c,i)=>`<span class="${i===0?'next':''}">${c}</span>`).join('');
   $('kBub').innerHTML=letters.map((c,i)=>`<button style="background:${KCOL[i%KCOL.length]}" data-c="${c}">${c}</button>`).join('');
   $('kWin').hidden=true;$('kStars').textContent='⭐ '+S.kid;
-  setTimeout(()=>{if(intro)kidHelp(true);sayEn(e.w.toLowerCase(),!intro)},300)}
+  setTimeout(()=>{if(intro)kidHelp(true,()=>sayEn(e.w.toLowerCase(),false));else sayEn(e.w.toLowerCase())},300)}
 function kidTap(b){
   if(!K||b.classList.contains('gone')||K.i>=K.e.w.length)return;
   const c=b.dataset.c;
-  if(c!==K.e.w[K.i]){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sayNative((KT[S.lang]||KT.tr).again);return}
+  if(c!==K.e.w[K.i]){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');kidAgain();return}
   const sl=$('kSlots').children[K.i];sl.classList.add('f');sl.classList.remove('next');sl.style.background=b.style.background;sl.style.borderColor=b.style.background;
   b.classList.add('gone');K.i++;
   if(K.i<K.e.w.length){$('kSlots').children[K.i].classList.add('next');sayEn(c.toLowerCase())}
@@ -689,11 +699,11 @@ function listenNew(intro){
   $('lGot').textContent='';$('lDrop').classList.remove('ok','hot');
   $('lCards').innerHTML=shuffle(opts,rng(Math.floor(Math.random()*1e9))).map(o=>`<button data-w="${o.w}" aria-label="${esc(o.t[S.lang])}">${o.p}</button>`).join('');
   $('kWin').hidden=true;$('kStars').textContent='⭐ '+S.kid;
-  setTimeout(()=>{if(intro)kidHelp(true);sayEn(e.w.toLowerCase(),!intro)},300)}
+  setTimeout(()=>{if(intro)kidHelp(true,()=>sayEn(e.w.toLowerCase(),false));else sayEn(e.w.toLowerCase())},300)}
 function listenPick(b){
   if(!H||H.done)return;
   if(b.dataset.w===H.e.w){H.done=true;b.classList.add('gone');$('lGot').textContent=H.e.p;$('lDrop').classList.add('ok');kidWin(H.e.w.toLowerCase())}
-  else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sayNative((KT[S.lang]||KT.tr).again);setTimeout(()=>sayEn(H.e.w.toLowerCase(),false),50)}}
+  else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');kidAgain(()=>{if(H&&!H.done)sayEn(H.e.w.toLowerCase(),false)})}}
 { // drag & drop (also tap)
   let d=null;
   const over=(x,y)=>{const r=$('lDrop').getBoundingClientRect();return x>r.left-20&&x<r.right+20&&y>r.top-20&&y<r.bottom+20};
@@ -713,7 +723,7 @@ $('kidBtn').onclick=()=>{location.hash='cocuk'};
 addEventListener('keydown',e=>{if($('kid').hidden||kMode!=='L'||e.ctrlKey||e.metaKey||e.altKey)return;const c=norm(e.key);if(!c)return;const b=[...$('kBub').children].find(x=>x.dataset.c===c&&!x.classList.contains('gone'));if(b)kidTap(b)});
 $('kSay').hidden=!SPEECH;$('kHelp').hidden=!SPEECH&&false;
 function showKid(){clearInterval(tick);P=null;$('home').hidden=true;$('play').hidden=true;$('kid').hidden=false;document.body.classList.remove('kb');document.body.classList.add('kidm');applyLang();kidMode(kMode,true);scrollTo(0,0)}
-function goHome(){clearInterval(tick);clearTimeout(kTimer);K=null;H=null;if(SPEECH)try{speechSynthesis.cancel()}catch(e){}$('kid').hidden=true;document.body.classList.remove('kidm');if(P)save();$('play').hidden=true;$('home').hidden=false;P=null;document.body.classList.remove('kb');renderHome()}
+function goHome(){clearInterval(tick);clearTimeout(kTimer);K=null;H=null;if(clip)try{clip.pause()}catch(e){}if(SPEECH)try{speechSynthesis.cancel()}catch(e){}$('kid').hidden=true;document.body.classList.remove('kidm');if(P)save();$('play').hidden=true;$('home').hidden=false;P=null;document.body.classList.remove('kb');renderHome()}
 function route(){
   const h=location.hash.slice(1),m=h.match(/^(a1|a2|b1|b2|c1)-(\d+)$/);
   if(m&&+m[2]>=1&&+m[2]<=COUNT){if(S.level!==m[1]){S.level=m[1];save()}stats();showPlay();open(puzzle(m[1],+m[2]));renderHard();return}
