@@ -1,6 +1,6 @@
 // İngilizce Bulmaca: çevrimdışı çalışma için önbellek.
 // Sayfa önce internetten alınır (güncellemeler hemen gelir), internet yoksa önbellekten açılır.
-const CACHE = 'bulmaca-v3';
+const CACHE = 'bulmaca-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 
 self.addEventListener('install', e => {
@@ -33,9 +33,9 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== location.origin) return;
 
-  // Kendi dosyalarımız: önce internet, olmazsa önbellek.
+  // Kendi dosyalarımız: önce internet (tarayıcının eski kopyası atlanır), olmazsa önbellek.
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(res => {
       if (res.ok) caches.open(CACHE).then(c => c.put(req, res.clone()));
       return res;
     }).catch(() =>
