@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İngilizce Bulmaca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4b1f7a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bulmaca">
 <meta name="claude:search" content="İngilizce öğrenenler için dört seviyeli (A2, B1, B2, C1), her seviyede 120 bulmacalı kelime bulmacası. İpuçları Türkçe, Azerbaycanca, Rusça veya Almanca seçilebilir, cevaplar İngilizce yazılır. Telefonda oyunun kendi klavyesi var, ilerleme kaydedilir, zorlanılan kelimelerden tekrar bulmacası üretilir. Crossword, çengel bulmaca, kelime oyunu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
@@ -46,8 +52,16 @@ header p{margin:6px 0 0;color:#e6dcf5;max-width:60ch}
 
 <style>
 #home{padding-block:24px 40px}
-.set{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px 28px;margin-bottom:22px}
-@media(max-width:760px){.set{grid-template-columns:minmax(0,1fr)}}
+.set{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.7fr);gap:16px 28px;margin-bottom:22px}
+@media(max-width:980px){.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set>div:first-child{grid-column:1/-1}}
+@media(max-width:560px){.set{grid-template-columns:minmax(0,1fr)}}
+#themes{display:flex;flex-wrap:wrap;gap:8px}
+#themes .on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.streak{display:flex;align-items:center;gap:12px}
+.streak b{font-size:40px;line-height:1;font-weight:800;color:var(--pu)}
+:root[data-theme=dark] .streak b{color:var(--ac)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .streak b{color:var(--ac)}}
+#tiles a i{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;letter-spacing:1px;color:var(--ac);line-height:1}
 .set h3{font-size:15px;color:var(--soft);font-weight:500;margin-bottom:8px}
 #levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #levels button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 12px;min-height:76px;text-align:left;line-height:1.2}
@@ -72,7 +86,7 @@ header p{margin:6px 0 0;color:#e6dcf5;max-width:60ch}
 #tiles a{display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:19px;background:var(--cell);position:relative}
 #tiles a.st{background:var(--pu2);border-color:var(--pu)}
 #tiles a.dn{background:var(--pu);color:#fff;border-color:var(--pu)}
-#tiles a.dn::after{content:"✓";position:absolute;top:2px;right:6px;font-size:13px;color:var(--ac)}
+#tiles a.dn{padding-bottom:8px}
 .legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--soft);font-size:14px;margin-top:14px}
 .legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);vertical-align:-2px;margin-right:6px}
 .legend .l2::before{background:var(--pu2);border-color:var(--pu)}.legend .l3::before{background:var(--pu);border-color:var(--pu)}
@@ -81,9 +95,12 @@ header p{margin:6px 0 0;color:#e6dcf5;max-width:60ch}
   <div class="set">
     <div><h3 data-i="level">Seviye</h3><div id="levels"></div></div>
     <div><h3 data-i="lang">İpucu dili</h3><div id="langs"></div></div>
+    <div><h3 data-i="theme">Tema</h3><div id="themes"></div></div>
   </div>
   <div class="cards">
     <div class="card main" id="contCard"><div><h3 data-i="cont">Kaldığın yerden devam et</h3><p id="contTxt"></p></div><div class="row"><button id="contBtn"></button></div></div>
+    <div class="card"><div class="streak"><b id="stkN">0</b><div><h3 id="stkT"></h3><p id="stkS"></p></div></div></div>
+    <div class="card" id="instCard" hidden><div><h3 data-i="inst">Uygulama olarak yükle</h3><p id="instTxt"></p></div><div class="row"><button id="instBtn" data-i="instBtn" hidden>Yükle</button></div></div>
     <div class="card" id="revCard"><div><h3 data-i="revT">Tekrar bulmacası</h3><p id="revTxt"></p></div><div class="row"><button id="revCont" data-i="revCont">Tekrara devam et</button><button id="revStart" data-i="revStart">Yeni tekrar bulmacası</button></div></div>
   </div>
   <h2 data-i="pick">Bir bulmaca seç</h2>
@@ -126,6 +143,10 @@ header p{margin:6px 0 0;color:#e6dcf5;max-width:60ch}
 #win{background:var(--ac);color:#1d1030;border-radius:12px;padding:16px;margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 #win b{font-size:22px}
 #win p{margin:4px 0 0;font-size:15px}
+#winStars{font-size:30px;letter-spacing:4px;line-height:1.2;color:#1d1030}
+#winStars s{text-decoration:none;opacity:.25}
+#timer{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:500;font-size:16px;margin-left:8px;white-space:nowrap}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
 #win button{border-color:#1d1030;background:#fff;color:#1d1030}
 .clues{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 @media(max-width:520px){.clues{grid-template-columns:minmax(0,1fr)}}
@@ -155,7 +176,7 @@ body.kb .top button{min-height:40px;padding:0 12px}
 <main id="play" class="wrap" hidden>
   <div class="top">
     <button id="back" data-i="back">← Tüm bulmacalar</button>
-    <h2 id="title"></h2>
+    <h2><span id="title"></span><span id="timer"></span></h2>
     <div class="nav"><button id="prev" data-i="prev">‹ Önceki</button><button id="next" data-i="next">Sonraki ›</button></div>
   </div>
   <div class="board">
@@ -169,7 +190,7 @@ body.kb .top button{min-height:40px;padding:0 12px}
         <button id="clear" data-i="clear">Temizle</button>
       </div>
       <div id="msg" aria-live="polite"></div>
-      <div id="win" hidden><div><b data-i="win">Tebrikler!</b><p id="winTxt"></p></div><button id="winNext"></button></div>
+      <div id="win" hidden><div><b data-i="win">Tebrikler!</b><div id="winStars"></div><p id="winInfo"></p><p id="winTxt"></p></div><button id="winNext"></button></div>
     </div>
     <div class="clues">
       <div><h3 data-i="across">Soldan sağa →</h3><ol id="cA"></ol></div>
@@ -290,18 +311,43 @@ ru:{title:'Английский кроссворд',sub:'120 кроссворд�
 de:{title:'Englisch-Kreuzworträtsel',sub:'120 Rätsel pro Stufe · Hinweis in deiner Sprache, Antwort auf Englisch',done:'{n} / 120 gelöst',level:'Stufe',lang:'Hinweissprache',cont:'Dort weitermachen, wo du warst',contGo:'Weiter',contNone:'Du hast noch kein Rätsel begonnen. Fang mit Rätsel 1 an!',contStart:'Los geht\'s',pick:'Wähle ein Rätsel',pickSub:'Schreibe das englische Wort in die Kästchen. Dein Fortschritt wird auf diesem Gerät automatisch gespeichert; wer deinen Link bekommt, hat seinen eigenen Fortschritt.',revT:'Wiederholungsrätsel',revSub:'Ein neues Rätsel aus {n} schwierigen Wörtern. Richtig gelöste Wörter verschwinden aus der Liste.',revNeed:'Für ein Wiederholungsrätsel brauchst du in dieser Stufe mindestens 6 schwierige Wörter (jetzt {n}). Aufgedeckte oder falsch geschriebene Wörter landen hier.',revStart:'Neues Wiederholungsrätsel',revCont:'Wiederholung fortsetzen',lgNew:'Neu',lgSt:'Begonnen',lgDn:'Gelöst',back:'← Alle Rätsel',prev:'‹ Zurück',next:'Weiter ›',puz:'Rätsel',rev:'Wiederholung',across:'Waagerecht →',down:'Senkrecht ↓',letters:'Buchst.',check:'Prüfen',revL:'Buchstabe zeigen',revW:'Wort zeigen',clear:'Leeren',mBad:'{b} Buchstaben falsch (rot).',mEmpty:'{e} Kästchen leer.',mPart:'Bisher alles richtig, {e} Kästchen leer.',mAll:'Alles richtig!',win:'Glückwunsch, Rätsel gelöst!',winNext:'Nächstes Rätsel ›',learned:'{n} Wörter gelernt und aus der Wiederholungsliste entfernt.',hardT:'Schwierige Wörter',hardP:'Aufgedeckte oder falsch geschriebene Wörter landen in der Liste dieser Stufe, daraus entsteht das Wiederholungsrätsel. Du kannst die Liste auch in Anki importieren (Zeile: Englisch, Tab, Bedeutung).',hardNone:'Noch keine Wörter.',copy:'Liste kopieren',copied:'Kopiert ✓',sel:'Markiert, mit Strg+C kopieren',hardClear:'Liste leeren',kPrev:'‹ Voriges Wort',kDir:'Richtung ⇄',kNext:'Nächstes Wort ›'}};
 const LVN={a2:{tr:'Temel',az:'Əsas',ru:'Базовый',de:'Grundstufe'},b1:{tr:'Orta',az:'Orta',ru:'Средний',de:'Mittelstufe'},b2:{tr:'Orta üstü',az:'Ortadan yuxarı',ru:'Выше среднего',de:'Obere Mittelstufe'},c1:{tr:'İleri',az:'Qabaqcıl',ru:'Продвинутый',de:'Fortgeschritten'}};
 const LANGN={tr:'Türkçe',az:'Azərbaycanca',ru:'Русский',de:'Deutsch'};
+Object.assign(T.tr,{time:'Süre',hints:'ipucu',streak:'gün üst üste',streak0:'Bugün bir kelime çöz, serin başlasın!',streakOk:'Bugünkü kelimeni çözdün, harika!',streakSub:'Serini korumak için bugün bir kelime çöz.',theme:'Tema',thAuto:'Otomatik',thLight:'Açık',thDark:'Koyu',inst:'Uygulama olarak yükle',instSub:'Ana ekrana simgesiyle eklenir, tam ekran ve internetsiz çalışır.',instBtn:'Yükle',instIos:'iPhone\'da: Safari\'de Paylaş ↑ düğmesine bas, sonra "Ana Ekrana Ekle"yi seç.'});
+Object.assign(T.az,{time:'Vaxt',hints:'ipucu',streak:'gün ardıcıl',streak0:'Bu gün bir söz tap, seriyan başlasın!',streakOk:'Bu günün sözünü tapdın, əla!',streakSub:'Seriyanı qorumaq üçün bu gün bir söz tap.',theme:'Mövzu',thAuto:'Avtomatik',thLight:'İşıqlı',thDark:'Qaranlıq',inst:'Tətbiq kimi quraşdır',instSub:'Ana ekrana nişanı ilə əlavə olunur, tam ekranda və internetsiz işləyir.',instBtn:'Quraşdır',instIos:'iPhone-da: Safari-də Paylaş ↑ düyməsini bas, sonra "Ana ekrana əlavə et"i seç.'});
+Object.assign(T.ru,{time:'Время',hints:'подсказок',streak:'дн. подряд',streak0:'Угадайте сегодня слово — начнётся серия!',streakOk:'Сегодняшнее слово угадано, отлично!',streakSub:'Угадайте слово сегодня, чтобы не прервать серию.',theme:'Тема',thAuto:'Авто',thLight:'Светлая',thDark:'Тёмная',inst:'Установить как приложение',instSub:'Значок на главном экране, полный экран, работает без интернета.',instBtn:'Установить',instIos:'На iPhone: в Safari нажмите «Поделиться» ↑, затем «На экран „Домой“».'});
+Object.assign(T.de,{time:'Zeit',hints:'Hinweise',streak:'Tage in Folge',streak0:'Löse heute ein Wort und starte deine Serie!',streakOk:'Heutiges Wort gelöst, super!',streakSub:'Löse heute ein Wort, damit deine Serie hält.',theme:'Design',thAuto:'Automatisch',thLight:'Hell',thDark:'Dunkel',inst:'Als App installieren',instSub:'Mit Symbol auf dem Startbildschirm, im Vollbild und offline nutzbar.',instBtn:'Installieren',instIos:'Auf dem iPhone: in Safari auf Teilen ↑ tippen, dann „Zum Home-Bildschirm“.'});
 
 const KEY='ingbulmaca-v2';
-const blank=()=>({v:2,level:'b2',lang:'tr',prog:{a2:{},b1:{},b2:{},c1:{}},hard:{a2:[],b1:[],b2:[],c1:[]},last:null,rev:null});
+const blank=()=>({v:2,level:'b2',lang:'tr',theme:'auto',days:[],prog:{a2:{},b1:{},b2:{},c1:{}},hard:{a2:[],b1:[],b2:[],c1:[]},last:null,rev:null});
 let S=blank();
-let P=null,cur=null,wasActive=false;
+let P=null,cur=null,wasActive=false,tick=null,installEv=null;
 const TOUCH=matchMedia('(pointer:coarse)').matches;
+const SW='serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)&&window.top===window;
+const pad=n=>String(n).padStart(2,'0');
+function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return dstr(new Date())}
+function streak(){const has=new Set(S.days);const d=new Date();if(!has.has(dstr(d)))d.setDate(d.getDate()-1);let n=0;while(has.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
+function markToday(){const d=today();if(!S.days.includes(d)){S.days.push(d);S.days=S.days.slice(-90);save()}}
+function applyTheme(){const r=document.documentElement;if(S.theme==='auto'){if(r.dataset.mine)delete r.dataset.theme;delete r.dataset.mine}else{r.dataset.theme=S.theme;r.dataset.mine='1'}}
+const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
+function hintCount(st){return (st.rv||'').split(',').filter(Boolean).length}
+function starsFor(h){return h===0?3:h<=3?2:1}
+function startTimer(){clearInterval(tick);const st=getState();$('timer').textContent='⏱ '+fmt(st.t||0);
+  tick=setInterval(()=>{if(document.hidden||!P||$('play').hidden)return;const s=getState();if(s.done)return;s.t=(s.t||0)+1;$('timer').textContent='⏱ '+fmt(s.t);if(s.t%5===0)save()},1000)}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.id='fx';document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+  const cols=['#ffcf33','#4b1f7a','#e0344b','#1f7a4b','#8a5cd0','#ffffff'];
+  const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function draw(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.4;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+    if(++f<110)requestAnimationFrame(draw);else c.remove()})()}
 const cells={};
 
 function t(k,v){let s=(T[S.lang]||T.tr)[k]??T.tr[k]??k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fix(s){const b=blank();if(!s||typeof s!=='object')return b;
-  for(const k of ['level','lang','last','rev'])if(k in s)b[k]=s[k];
+  for(const k of ['level','lang','last','rev','theme'])if(k in s)b[k]=s[k];
+  if(Array.isArray(s.days))b.days=s.days.filter(d=>typeof d==='string').slice(-90);
+  if(!['auto','light','dark'].includes(b.theme))b.theme='auto';
   for(const lv of LEVELS){if(s.prog&&s.prog[lv])b.prog[lv]=s.prog[lv];if(s.hard&&Array.isArray(s.hard[lv]))b.hard[lv]=s.hard[lv]}
   if(!LEVELS.includes(b.level))b.level='b2';if(!LANGS.includes(b.lang))b.lang='tr';return b}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){S=fix(s);return true}
@@ -321,6 +367,12 @@ function renderHome(){
   applyLang();stats();
   $('levels').innerHTML=LEVELS.map(lv=>`<button data-lv="${lv}" class="${lv===S.level?'on':''}" aria-pressed="${lv===S.level}"><b>${lv.toUpperCase()}</b><small>${esc(LVN[lv][S.lang])}</small><em>${doneCount(lv)}/120</em></button>`).join('');
   $('langs').innerHTML=LANGS.map(l=>`<button data-lg="${l}" class="${l===S.lang?'on':''}" aria-pressed="${l===S.lang}">${LANGN[l]}</button>`).join('');
+  $('themes').innerHTML=[['auto','thAuto'],['light','thLight'],['dark','thDark']].map(([v,k])=>`<button data-th="${v}" class="${v===S.theme?'on':''}" aria-pressed="${v===S.theme}">${esc(t(k))}</button>`).join('');
+  const sk=streak();$('stkN').textContent=sk;$('stkT').textContent=t('streak');
+  $('stkS').textContent=sk===0?t('streak0'):S.days.includes(today())?t('streakOk'):t('streakSub');
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('instCard').hidden=standalone||!(installEv||(ios&&SW));$('instBtn').hidden=!installEv;
+  $('instTxt').textContent=installEv?t('instSub'):t('instIos');
   const lp=S.prog[S.level];let ln=S.last&&S.last.level===S.level?S.last.n:0;
   if(!ln){const ks=Object.keys(lp).map(Number).filter(n=>!lp[n].done&&/[A-Z]/.test(lp[n].g||''));ln=ks.length?Math.max(...ks):0}
   if(ln){$('contTxt').textContent=S.level.toUpperCase()+' · '+t('puz')+' '+ln;$('contBtn').textContent=t('contGo')+' ›';$('contBtn').dataset.go=S.level+'-'+ln}
@@ -328,7 +380,7 @@ function renderHome(){
   const hn=S.hard[S.level].length,rv=S.rev&&S.rev.level===S.level&&!S.rev.done;
   $('revTxt').textContent=hn>=6||rv?t('revSub',{n:hn}):t('revNeed',{n:hn});
   $('revCont').hidden=!rv;$('revStart').disabled=hn<6;
-  let h='';for(let i=1;i<=120;i++){const p=lp[i];const cl=p&&p.done?'dn':(p&&/[A-Z]/.test(p.g||'')?'st':'');h+=`<a href="#${S.level}-${i}" class="${cl}">${i}</a>`}
+  let h='';for(let i=1;i<=120;i++){const p=lp[i];const cl=p&&p.done?'dn':(p&&/[A-Z]/.test(p.g||'')?'st':'');const sr=p&&p.done?`<i>${'★'.repeat(p.stars||1)}</i>`:'';h+=`<a href="#${S.level}-${i}" class="${cl}" aria-label="${i}${p&&p.done?' '+(p.stars||1)+'★':''}">${i}${sr}</a>`}
   $('tiles').innerHTML=h;renderHard()}
 
 function renderHard(){
@@ -363,7 +415,7 @@ function open(p){
   renderClues();
   $('msg').textContent='';
   const f=P.words[0];cur={r:f.r,c:f.c,d:f.d};
-  paint();markDone();winCheck(false);
+  paint();markDone();winCheck(false);startTimer();
   window.scrollTo(0,0)}
 
 function renderClues(){
@@ -393,14 +445,24 @@ function flip(){if(wordAt(cur.r,cur.c,1-cur.d)){cur.d=1-cur.d;paint()}}
 function jump(dir){const i=P.words.indexOf(curWord()),w=P.words[(i+dir+P.words.length)%P.words.length];cur.d=w.d;const f=wcells(w).find(x=>!x.inp.value)||wcells(w)[0];focusCell(f.r,f.c)}
 function norm(s){return s.replace(/[ıİi]/g,'I').replace(/[şŞ]/g,'S').replace(/[çÇ]/g,'C').replace(/[ğĞ]/g,'G').replace(/[üÜ]/g,'U').replace(/[öÖ]/g,'O').toUpperCase().replace(/[^A-Z]/g,'').slice(-1)}
 function setCh(x,ch){const st=getState();x.inp.value=ch;st.g=st.g.slice(0,x.i)+(ch||'-')+st.g.slice(x.i+1);x.el.classList.remove('x');save()}
-function typeCh(ch){const x=cells[cur.r+','+cur.c];setCh(x,ch);step(1);markDone();winCheck(true)}
+function typeCh(ch){const x=cells[cur.r+','+cur.c];setCh(x,ch);markDone();winCheck(true);afterType()}
+function afterType(){
+  const w=curWord(),cs=wcells(w);
+  if(cs.every(x=>x.inp.value)){
+    if(cs.every(x=>x.inp.value===P.sol[x.r+','+x.c]))markToday();
+    const i=P.words.indexOf(w);
+    for(let j=1;j<=P.words.length;j++){const n=P.words[(i+j)%P.words.length],e=wcells(n).find(x=>!x.inp.value);if(e&&n!==w){cur.d=n.d;focusCell(e.r,e.c);return}}
+    return}
+  const k=cs.findIndex(x=>x.r===cur.r&&x.c===cur.c);
+  const nx=cs.slice(k+1).find(x=>!x.inp.value)||cs.find(x=>!x.inp.value);
+  if(nx)focusCell(nx.r,nx.c)}
 function back(){const x=cells[cur.r+','+cur.c];if(x.inp.value)setCh(x,'');else if(step(-1))setCh(cells[cur.r+','+cur.c],'');markDone()}
 
 function bind(x){
   x.inp.addEventListener('pointerdown',()=>{wasActive=cur&&cur.r===x.r&&cur.c===x.c});
   x.inp.addEventListener('click',()=>{if(wasActive)flip();wasActive=false});
   x.inp.addEventListener('focus',()=>{cur.r=x.r;cur.c=x.c;paint()});
-  x.inp.addEventListener('input',()=>{const ch=norm(x.inp.value);setCh(x,ch);if(ch)step(1);markDone();winCheck(true)});
+  x.inp.addEventListener('input',()=>{const ch=norm(x.inp.value);setCh(x,ch);markDone();if(ch){winCheck(true);afterType()}});
   x.inp.addEventListener('keydown',e=>{
     if(e.key==='Backspace'){e.preventDefault();back();return}
     const mv={ArrowRight:[0,1,0],ArrowLeft:[0,-1,0],ArrowDown:[1,0,1],ArrowUp:[-1,0,1]}[e.key];
@@ -421,11 +483,15 @@ function markDone(){
 function winCheck(fresh){
   const all=P.keys.every(k=>cells[k].inp.value===P.sol[k]);const st=getState();
   if(all&&!st.done){st.done=true;
+    const sr=starsFor(hintCount(st));st.stars=Math.max(st.stars||0,sr);st.lastStars=sr;
+    if(fresh){confetti();markToday()}
     if(P.id==='rev'){const h=S.hard[P.level];let n=0;
       P.words.forEach(w=>{const rev=wcells(w).some(x=>st.rv.includes(','+x.i+','));const i=h.indexOf(w.w);if(!rev&&i>=0){h.splice(i,1);n++}});
       st.learned=n;renderHard()}
     save();stats()}
   $('win').hidden=!all;
+  if(all){const h=hintCount(st),sr=st.lastStars||starsFor(h);$('winStars').innerHTML='★'.repeat(sr)+'<s>'+'★'.repeat(3-sr)+'</s>';$('winStars').setAttribute('aria-label',sr+'/3');
+    $('winInfo').textContent=t('time')+' '+fmt(st.t||0)+' · '+h+' '+t('hints');$('timer').textContent='⏱ '+fmt(st.t||0)}
   $('winTxt').textContent=P.id==='rev'&&all?t('learned',{n:st.learned||0}):'';
   $('winNext').textContent=P.id==='rev'?t('revStart'):t('winNext');
   $('winNext').hidden=P.id==='rev'?S.hard[P.level].length<6:P.n>=120;
@@ -447,7 +513,11 @@ $('check').onclick=()=>{let bad=0,empty=0;const badW=new Set();
   $('msg').style.color=bad?'var(--bad)':'var(--ok)'};
 $('revL').onclick=()=>{const x=cells[cur.r+','+cur.c];reveal([x]);addHard(curWord());x.inp.focus({preventScroll:true})};
 $('revW').onclick=()=>{const w=curWord();reveal(wcells(w));addHard(w)};
-$('clear').onclick=()=>{const st=getState();st.g='-'.repeat(P.keys.length);st.done=false;st.rv='';save();stats();open(P)};
+$('clear').onclick=()=>{const st=getState();st.g='-'.repeat(P.keys.length);st.done=false;st.rv='';st.t=0;st.lastStars=0;save();stats();open(P)};
+$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.th;save();applyTheme();renderHome()});
+$('instBtn').onclick=async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;renderHome()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!$('home').hidden)renderHome()});
+if(SW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 $('back').onclick=()=>{location.hash=''};
 $('prev').onclick=()=>{location.hash=P.level+'-'+(P.n-1)};
 $('next').onclick=()=>{location.hash=P.level+'-'+(P.n+1)};
@@ -464,7 +534,7 @@ $('kb').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preve
 $('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;const k=b.dataset.k;
   if(k==='del')back();else if(k==='dir')flip();else if(k==='prev')jump(-1);else if(k==='next')jump(1);else typeCh(b.textContent)});
 
-function goHome(){$('play').hidden=true;$('home').hidden=false;P=null;document.body.classList.remove('kb');renderHome()}
+function goHome(){clearInterval(tick);if(P)save();$('play').hidden=true;$('home').hidden=false;P=null;document.body.classList.remove('kb');renderHome()}
 function route(){
   const h=location.hash.slice(1),m=h.match(/^(a2|b1|b2|c1)-(\d+)$/);
   if(m&&+m[2]>=1&&+m[2]<=120){if(S.level!==m[1]){S.level=m[1];save()}stats();showPlay();open(puzzle(m[1],+m[2]));renderHard();return}
@@ -473,7 +543,7 @@ function route(){
 function showPlay(){$('home').hidden=true;$('play').hidden=false;document.body.classList.toggle('kb',TOUCH)}
 addEventListener('hashchange',route);
 
-function start(data){if(!load()&&data&&data.prog)S=fix(data);applyLang();route()}
+function start(data){if(!load()&&data&&data.prog)S=fix(data);applyTheme();applyLang();route()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(start):start(hot?.data??{});

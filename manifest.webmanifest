@@ -1,0 +1,16 @@
+{
+  "name": "İngilizce Bulmaca",
+  "short_name": "Bulmaca",
+  "description": "İngilizce kelime bulmacası: 4 seviye, her seviyede 120 bulmaca.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4b1f7a",
+  "theme_color": "#4b1f7a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
