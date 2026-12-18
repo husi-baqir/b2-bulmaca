@@ -77,8 +77,14 @@ header p{margin:6px 0 0;color:#e6dcf5}
 #grid div{aspect-ratio:1;position:relative}
 #grid .c{background:var(--cell);outline:2px solid var(--line);outline-offset:-1px}
 #grid .c.w{background:var(--pu2)}
+#grid .c.g{background:light-dark(#d6f3e2,#123b26)}
+#grid .c.g input{color:var(--ok)}
+#grid .c.bad{background:light-dark(#fde0e4,#4a1620)}
+#grid .c.bad input{color:var(--bad)}
 #grid .c.a{background:var(--ac)}
 #grid .c.a input{color:#1d1030}
+#grid .c.a.g input{color:#0b6633}
+#grid .c.a.bad input{color:#c0142c}
 #grid .c.x input{color:var(--bad)}
 #grid .c.r input{color:var(--pu)}
 :root[data-theme=dark] #grid .c.r input{color:#c9a8ff}
@@ -1055,8 +1061,11 @@ function bind(x){
   })}
 
 function markDone(){
-  P.words.forEach(w=>{const ok=wcells(w).every(x=>x.inp.value===P.sol[x.r+','+x.c]);
-    const l=document.querySelector(`.clues li[data-n="${w.num}"][data-d="${w.d}"]`);if(l)l.classList.toggle('ok',ok)})}
+  const good=new Set(),bad=new Set();
+  P.words.forEach(w=>{const cs=wcells(w),full=cs.every(x=>x.inp.value),ok=full&&cs.every(x=>x.inp.value===P.sol[x.r+','+x.c]);
+    if(full)cs.forEach(x=>(ok?good:bad).add(x));
+    const l=document.querySelector(`.clues li[data-n="${w.num}"][data-d="${w.d}"]`);if(l)l.classList.toggle('ok',ok)});
+  for(const k in cells){const x=cells[k];x.el.classList.toggle('g',good.has(x));x.el.classList.toggle('bad',bad.has(x)&&!good.has(x))}}
 
 function winCheck(fresh){
   const all=P.keys.every(k=>cells[k].inp.value===P.sol[k]);const st=getState();
